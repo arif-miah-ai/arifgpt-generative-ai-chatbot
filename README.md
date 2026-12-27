@@ -53,15 +53,15 @@ The project demonstrates **LLM application engineering** rather than training or
 ### English conversational workspace
 
 <a href="https://arifgpt-generative-ai-chatbot-ai.streamlit.app/">
-  <img src="assets/screenshots/chartbot_1.webp" alt="ArifGPT English machine learning conversation with dark interface and conversation sidebar" width="100%"/>
+  <img src="assets/screenshots/chartbot_1.png" alt="ArifGPT English machine learning conversation with dark interface and conversation sidebar" width="100%"/>
 </a>
 
 *English answer generation, multiple chat sessions, and a responsive chat interface.*
 
 ### Bengali response & inference telemetry
 
-<a href="assets/screenshots/chartbot_2.webp">
-  <img src="assets/screenshots/chartbot_2.webp" alt="ArifGPT Bengali answer and response metrics: 2.23 second latency, 0.47 second TTFT, 641 total tokens" width="100%"/>
+<a href="assets/screenshots/chartbot_2.png">
+  <img src="assets/screenshots/chartbot_2.png" alt="ArifGPT Bengali answer and response metrics: 2.23 second latency, 0.47 second TTFT, 641 total tokens" width="100%"/>
 </a>
 
 *Bengali conversation, generation controls, streaming toggle, latency, TTFT, and token usage from a live cloud response.*
