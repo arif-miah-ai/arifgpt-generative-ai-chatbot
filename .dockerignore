@@ -1,0 +1,14 @@
+.git
+.env
+.env.*
+.streamlit/secrets.toml
+data
+__pycache__
+**/__pycache__
+.pytest_cache
+.venv
+venv
+tests
+assets
+artifacts
+docs

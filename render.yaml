@@ -1,0 +1,20 @@
+services:
+  - type: web
+    name: arifgpt-api
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    envVars:
+      - key: GROQ_API_KEY
+        sync: false
+      - key: ARIFGPT_API_KEY
+        generateValue: true
+      - key: GROQ_MODEL
+        value: openai/gpt-oss-20b
+      - key: DATABASE_PATH
+        value: /app/data/arifgpt.sqlite3
+      - key: MAX_COMPLETION_TOKENS
+        value: "2048"
+      - key: MEMORY_MAX_TURNS
+        value: "5"

@@ -1,0 +1,31 @@
+services:
+  api:
+    build: .
+    env_file: .env
+    environment:
+      DATABASE_PATH: /app/data/arifgpt.sqlite3
+      HOST: 0.0.0.0
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - chat_data:/app/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile.frontend
+    environment:
+      ARIFGPT_API_URL: http://api:8000
+      ARIFGPT_API_KEY: ${ARIFGPT_API_KEY:?Set ARIFGPT_API_KEY in .env}
+      ARIFGPT_ACCESS_CODE: ${ARIFGPT_ACCESS_CODE:-}
+    ports:
+      - "127.0.0.1:8501:8501"
+    depends_on:
+      api:
+        condition: service_healthy
+volumes:
+  chat_data:

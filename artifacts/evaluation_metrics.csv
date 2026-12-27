@@ -1,0 +1,6 @@
+case,model,status,passed,latency_s,prompt_tokens,completion_tokens,total_tokens,finish_reason
+basic_fact,openai/gpt-oss-20b,ok,True,6.162,132,35,167,stop
+arithmetic,openai/gpt-oss-20b,ok,True,6.264,132,26,158,stop
+format,openai/gpt-oss-20b,ok,True,6.231,127,35,162,stop
+bengali,openai/gpt-oss-20b,ok,True,6.325,140,144,284,stop
+uncertainty,openai/gpt-oss-20b,ok,True,6.236,137,54,191,stop

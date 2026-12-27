@@ -1,0 +1,14 @@
+{
+  "project": "ArifGPT",
+  "provider": "groq",
+  "default_model": "openai/gpt-oss-20b",
+  "temperature": 0.2,
+  "max_completion_tokens": 2048,
+  "memory_max_turns": 5,
+  "exported_at_utc": "2026-12-27T04:39:25.650339+00:00",
+  "dependencies": {
+    "groq": "0.37.1",
+    "langchain-groq": "1.2.1",
+    "langchain-core": "1.9.5"
+  }
+}
