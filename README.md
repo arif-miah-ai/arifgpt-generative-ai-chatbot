@@ -1,153 +1,414 @@
-# ArifGPT · Generative AI Chatbot
+<div align="center">
 
-**Arif Miah** | Version 1.0.0 | Python 3.11 | Groq · LangChain · FastAPI · Streamlit · SQLite
+# ✦ ArifGPT — Generative AI Chatbot
 
-A bilingual, cloud-inference conversational assistant built from the successful Colab LLM experiments. No local model weights, GPU training or dataset required. An original, dark-themed Streamlit interface wraps a separate REST/streaming API.
+**Bilingual conversational AI · Cloud LLM inference · Real-time streaming**
 
-## Features
+An end-to-end AI engineering project by **[Arif Miah](https://github.com/arif-miah-ai)**.
 
-- Bangla/English assistant powered by `openai/gpt-oss-20b`
-- Streaming NDJSON and non-streaming JSON endpoints
-- Multiple chat sessions, rename, clear, delete and export loaded messages
-- Bounded conversation memory (latest five turns, including the new turn by default)
-- SQLite storage, parameter validation, transaction-safe paired messages
-- Service API key, private workspace-token isolation, optional frontend access gate
-- Latency, TTFT, token usage (when provider supplies it), generation settings
-- Mocked unit/integration tests, Docker, Render Blueprint, GitHub Actions
+[![Live AI Workspace](https://img.shields.io/badge/Live%20AI%20Workspace-Open%20App-13BFA6?style=for-the-badge&logo=streamlit&logoColor=white)](https://arifgpt-generative-ai-chatbot-ai.streamlit.app/)
+[![FastAPI Backend](https://img.shields.io/badge/FastAPI-Live%20API-009688?style=for-the-badge&logo=fastapi&logoColor=white)](https://arifgpt-generative-ai-chatbot.onrender.com)
+[![Swagger UI](https://img.shields.io/badge/Swagger-API%20Docs-85EA2D?style=for-the-badge&logo=swagger&logoColor=black)](https://arifgpt-generative-ai-chatbot.onrender.com/docs)
+[![Health Check](https://img.shields.io/badge/Health%20Check-View%20Status-2563EB?style=for-the-badge&logo=render&logoColor=white)](https://arifgpt-generative-ai-chatbot.onrender.com/health)
 
-## Architecture
+[![Python](https://img.shields.io/badge/Python-3.11-3776AB?style=flat-square&logo=python&logoColor=white)](https://www.python.org/)
+[![LLM](https://img.shields.io/badge/LLM-GPT--OSS%2020B-412991?style=flat-square)](https://console.groq.com/docs/models)
+[![Groq](https://img.shields.io/badge/Groq-Cloud%20Inference-F55036?style=flat-square)](https://groq.com/)
+[![LangChain](https://img.shields.io/badge/LangChain-Prompt%20Orchestration-1C3C3C?style=flat-square&logo=langchain&logoColor=white)](https://docs.langchain.com/)
+[![Streamlit](https://img.shields.io/badge/Streamlit-Frontend-FF4B4B?style=flat-square&logo=streamlit&logoColor=white)](https://streamlit.io/)
+[![SQLite](https://img.shields.io/badge/SQLite-Database-003B57?style=flat-square&logo=sqlite&logoColor=white)](https://sqlite.org/)
+[![Docker](https://img.shields.io/badge/Docker-Containerized-2496ED?style=flat-square&logo=docker&logoColor=white)](https://www.docker.com/)
+[![Tests](https://img.shields.io/badge/Local%20tests-18%2F18%20passed-16A34A?style=flat-square)](#testing)
+[![License](https://img.shields.io/badge/License-MIT-EAB308?style=flat-square)](LICENSE)
+
+[Overview](#overview) · [Screenshots](#application-screenshots) · [Architecture](#system-architecture) · [Evaluation](#evaluation-and-performance) · [Quick Start](#local-quick-start) · [API](#api-reference) · [Deployment](#deployment) · [Developer](#developer)
+
+</div>
+
+---
+
+## Overview
+
+ArifGPT is a bilingual generative AI application supporting English and বাংলা conversations. The system uses the pretrained **OpenAI GPT-OSS 20B** model through Groq's inference API, a modular FastAPI backend, LangChain Core prompt orchestration, a dark-themed Streamlit interface, and SQLite for local persistent conversation history.
+
+The project demonstrates **LLM application engineering** rather than training or fine-tuning a model from scratch. No local GPU, dataset, or model weights are required.
+
+### Live deployment
+
+| Component | Link |
+| :--- | :--- |
+| 🌐 Streamlit chatbot | [Open live application](https://arifgpt-generative-ai-chatbot-ai.streamlit.app/) |
+| ⚡ FastAPI service | [Open backend](https://arifgpt-generative-ai-chatbot.onrender.com/) |
+| 📘 Interactive Swagger UI | [Explore API documentation](https://arifgpt-generative-ai-chatbot.onrender.com/docs) |
+| 🩺 Health endpoint | [Check API status](https://arifgpt-generative-ai-chatbot.onrender.com/health) |
+| 💻 GitHub source | [View repository](https://github.com/arif-miah-ai/arifgpt-generative-ai-chatbot) |
+
+> [!NOTE]
+> The hosted workspace requires a private access code to protect the developer's API quota. Contact the developer for a demo. Render's free instance may take time to wake up, and SQLite history on free hosting is not durable across restarts, redeployments, or spin-downs.
+
+## Application Screenshots
+
+<div align="center">
+
+### English conversational workspace
+
+<a href="https://arifgpt-generative-ai-chatbot-ai.streamlit.app/">
+  <img src="assets/screenshots/chartbot_1.webp" alt="ArifGPT English machine learning conversation with dark interface and conversation sidebar" width="100%"/>
+</a>
+
+*English answer generation, multiple chat sessions, and a responsive chat interface.*
+
+### Bengali response & inference telemetry
+
+<a href="assets/screenshots/chartbot_2.webp">
+  <img src="assets/screenshots/chartbot_2.webp" alt="ArifGPT Bengali answer and response metrics: 2.23 second latency, 0.47 second TTFT, 641 total tokens" width="100%"/>
+</a>
+
+*Bengali conversation, generation controls, streaming toggle, latency, TTFT, and token usage from a live cloud response.*
+
+</div>
+
+## Key Features
+
+| AI & conversation | Application engineering |
+| :--- | :--- |
+| English and Bengali text generation | Modular FastAPI REST backend |
+| GPT-OSS 20B cloud inference | Streamlit frontend |
+| Real-time incremental text streaming | SQLite session and message persistence |
+| Context-aware conversation memory | Service-key authentication and workspace isolation |
+| Configurable temperature and token budget | Pydantic validation and safe error handling |
+| Response latency and token telemetry | Docker, deployment configuration and CI workflow |
+
+Additional capabilities include chat creation, renaming, clearing, deletion, and export of loaded message history. The default memory window is **five turns including the new turn**.
+
+## System Architecture
 
 ```mermaid
 flowchart TD
-    U[Browser user] --> S[Streamlit UI]
-    S -->|Service key + workspace token| F[FastAPI]
-    F --> C[Chat service]
-    C -->|Read bounded history / atomic commit| D[(SQLite)]
-    C --> L[LangChain prompt template]
-    L --> G[Groq SDK / GPT-OSS 20B]
-    G -->|Final answer chunks| C
-    C -->|NDJSON or JSON| F
-    F --> S
+    U["User · বাংলা / English"] --> UI["Streamlit Cloud · Frontend"]
+    UI -->|"HTTPS · Service API key and workspace token"| F["FastAPI · Render"]
+    F --> C["Chat service · Validation and orchestration"]
+    C -->|"Retrieve recent history"| DB[("SQLite · Sessions and messages")]
+    C --> LC["LangChain Core · Prompt template"]
+    LC --> G["Groq SDK · GPT-OSS 20B"]
+    G -->|"Final-answer text chunks"| C
+    C -->|"Save completed turn atomically"| DB
+    C -->|"NDJSON / JSON response"| F
+    F -->|"Stream response"| UI
+
+    classDef frontend fill:#0F766E,color:#FFFFFF,stroke:#2DD4BF,stroke-width:2px;
+    classDef backend fill:#1D4ED8,color:#FFFFFF,stroke:#60A5FA,stroke-width:2px;
+    classDef model fill:#6D28D9,color:#FFFFFF,stroke:#A78BFA,stroke-width:2px;
+    classDef storage fill:#92400E,color:#FFFFFF,stroke:#FBBF24,stroke-width:2px;
+    class U,UI frontend;
+    class F,C backend;
+    class LC,G model;
+    class DB storage;
 ```
 
-## Colab experiment evidence
+<details>
+<summary><b>How a chat request works</b></summary>
 
-Actual user-provided results are archived in `artifacts/`. The exported notebook evaluated five checks and passed all five (not a broad accuracy benchmark). Median latency **6.236 s**, mean total tokens **192.4**. The source model/config is used by default. The application additionally sets GPT-OSS reasoning effort to low and excludes separate reasoning output; latency may differ. The app has its own mocked tests, which do not validate live model quality.
+1. The user submits a question from Streamlit.
+2. FastAPI validates the request and authenticates the service and workspace.
+3. The chat service retrieves a bounded conversation window from SQLite.
+4. LangChain Core builds a structured system, history, and user-message prompt.
+5. The Groq SDK streams the GPT-OSS 20B completion.
+6. The backend emits text deltas as NDJSON; the frontend updates the answer incrementally.
+7. When generation succeeds, the backend commits the user and assistant message pair in one transaction.
 
-## Quick start — Windows / Anaconda
+</details>
 
-Use **Anaconda Prompt**, not an unconfigured CMD terminal. Extract the entire ZIP, enter the folder that contains this README:
+<details>
+<summary><b>Database design</b></summary>
 
-```bat
-cd /d "C:\Users\hp\Downloads\ArifGPT_End_to_End_Project\arifgpt-ai"
+```mermaid
+erDiagram
+    SESSIONS ||--o{ MESSAGES : contains
+    SESSIONS {
+        string id PK
+        string owner
+        string title
+        string created_at
+        string updated_at
+        int revision
+    }
+    MESSAGES {
+        int id PK
+        string session_id FK
+        string role
+        string content
+        string created_at
+        string model
+    }
+```
+
+Session ownership is derived from a hashed workspace token. Queries are parameterized and owner-scoped; revision checks prevent stale concurrent writes. Conversation history is persisted locally and on a persistent Docker volume, but not durably on the current free Render filesystem.
+
+</details>
+
+## Technology Stack
+
+| Layer | Technologies |
+| :--- | :--- |
+| Language | Python 3.11 |
+| LLM | OpenAI GPT-OSS 20B |
+| Inference | Groq SDK |
+| Prompt orchestration | LangChain Core (structured message templates) |
+| Backend | FastAPI, Pydantic, Uvicorn |
+| Frontend | Streamlit, HTTPX |
+| Storage | SQLite |
+| Testing | unittest, FastAPI TestClient, mocked provider |
+| Delivery | Git, GitHub Actions, Docker |
+| Hosting | Render + Streamlit Community Cloud |
+
+## Evaluation and Performance
+
+### Colab experimentation
+
+The initial Google Colab notebook validated a pretrained language model using five small behavioural smoke tests. Real exported results are included in [artifacts/](artifacts/).
+
+| Metric | Observed result |
+| :--- | ---: |
+| Behavioural checks passed | **5 / 5** |
+| Smoke-test pass rate | **100%** |
+| Median end-to-end latency | **6.236 s** |
+| Mean total tokens per evaluated request | **192.4** |
+
+| Behavioural check | Result | Latency |
+| :--- | :---: | ---: |
+| Basic factual knowledge | ✅ Pass | 6.162 s |
+| Arithmetic | ✅ Pass | 6.264 s |
+| Output formatting | ✅ Pass | 6.231 s |
+| Bengali character output | ✅ Pass | 6.325 s |
+| Uncertainty handling | ✅ Pass | 6.236 s |
+
+[Experiment configuration](artifacts/experiment_config.json) · [Evaluation metrics CSV](artifacts/evaluation_metrics.csv) · [Evaluation summary CSV](artifacts/evaluation_summary.csv)
+
+### Live cloud response sample
+
+| Metric | Value |
+| :--- | ---: |
+| End-to-end response latency | **2.23 s** |
+| Time to first text (TTFT) | **0.47 s** |
+| Total token usage | **641** |
+
+These cloud metrics are from the single response shown in the second screenshot. They are not averaged performance benchmarks, nor directly comparable to the Colab evaluation due to differing prompts and workloads. Passing five checks does **not** mean 100% overall LLM accuracy.
+
+## Project Structure
+
+```text
+arifgpt-ai/
+├── app/
+│   ├── main.py                 # FastAPI application and health
+│   ├── __main__.py             # Uvicorn startup
+│   ├── schemas.py              # Pydantic request/response models
+│   ├── api/routes.py           # REST and streaming routes
+│   ├── core/                  # Configuration, authentication, errors
+│   ├── database/store.py      # SQLite storage
+│   └── services/              # Conversation service and Groq provider
+├── frontend/
+│   ├── app.py                 # Streamlit interface
+│   ├── client.py              # Backend HTTP client
+│   └── requirements.txt
+├── artifacts/                 # Colab experiment outputs
+├── assets/screenshots/        # Application screenshots
+├── data/                      # Local SQLite database (ignored by Git)
+├── docs/                      # API, setup, deployment, testing guides
+├── scripts/                   # Environment setup and live smoke test
+├── tests/                     # Automated unit/integration tests
+├── .github/workflows/ci.yml
+├── .streamlit/config.toml
+├── .env.example
+├── requirements.txt
+├── Dockerfile
+├── Dockerfile.frontend
+├── docker-compose.yml
+├── render.yaml
+└── README.md
+```
+
+## Local Quick Start
+
+### 1. Clone and configure environment
+
+```bash
+git clone https://github.com/arif-miah-ai/arifgpt-generative-ai-chatbot.git
+cd arifgpt-generative-ai-chatbot
 conda create -n arifgpt-ai python=3.11 -y
 conda activate arifgpt-ai
 python -m pip install -r requirements.txt
-python scripts\setup_env.py
+python scripts/setup_env.py
 ```
 
-Adjust the path to your actual extraction folder. The setup script asks for your **existing Groq API key** in hidden input and generates a separate random service key. It writes `.env` without printing secrets. Never upload `.env`.
+Use your own valid [Groq API key](https://console.groq.com/keys) in the hidden prompt. The setup script creates a local `.env` and a separate random service key. Verify the Groq value in the local file if pasting into hidden input did not work.
 
-**Terminal 1 — backend** (leave running):
+### 2. Run the backend
 
-```bat
-conda activate arifgpt-ai
+```bash
 python -m app
 ```
 
-- Health: http://127.0.0.1:8000/health
-- Swagger documentation: http://127.0.0.1:8000/docs
-- Health reports whether keys are configured, not whether Groq has accepted them.
+[Local API](http://127.0.0.1:8000/) · [Swagger](http://127.0.0.1:8000/docs) · [Health](http://127.0.0.1:8000/health)
 
-**Terminal 2 — frontend** (same project folder):
+### 3. Run the frontend
 
-```bat
+Open a second terminal in the project root:
+
+```bash
 conda activate arifgpt-ai
 python -m streamlit run frontend/app.py --server.address=127.0.0.1
 ```
 
-Open http://localhost:8501. Start a chat, ask a Bangla or English question, check history and metrics. Save the private workspace token from the sidebar if you want to restore your workspace after reload. SQLite is not deleted when the local application stops.
+Open [http://localhost:8501](http://localhost:8501) and start a conversation.
 
-### Testing
+### 4. Test the application
 
-```bat
+```bash
 python -m unittest discover -s tests -v
+```
+
+Optional live smoke test (requires a running backend and consumes provider quota):
+
+```bash
 python scripts/smoke_test.py --live
 ```
 
-The first command uses a fake provider and temporary DB, no key/API calls. The second requires a running backend and real Groq key, and makes one quota-consuming request. No test results or chat text are committed as private application database files.
+For Windows setup instructions in বাংলা, see [Start Here](docs/START_HERE_BANGLA.md).
 
-## Environment variables
+<details>
+<summary><b>Environment variables and default settings</b></summary>
 
-| Variable | Purpose / default |
-|---|---|
-| GROQ_API_KEY | Groq secret, backend only |
-| ARIFGPT_API_KEY | Shared service secret, at least 24 characters, same at API and frontend |
-| GROQ_MODEL | openai/gpt-oss-20b |
-| DATABASE_PATH | data/arifgpt.sqlite3 |
-| TEMPERATURE | 0.2 |
-| MAX_COMPLETION_TOKENS | 2048 |
-| MEMORY_MAX_TURNS | 5 (including new turn) |
-| LLM_TIMEOUT_SECONDS | 60 |
-| MAX_CONCURRENT_GENERATIONS | 2 per API process |
-| ARIFGPT_API_URL | http://127.0.0.1:8000 |
-| ARIFGPT_ACCESS_CODE | strong private passcode required for remote backend; distinct from API key |
-| HOST / PORT | 127.0.0.1 / 8000; container binds 0.0.0.0 |
+| Variable | Purpose |
+| :--- | :--- |
+| `GROQ_API_KEY` | Private provider credential (backend only) |
+| `ARIFGPT_API_KEY` | Shared private API service key (minimum 24 characters) |
+| `GROQ_MODEL` | `openai/gpt-oss-20b` |
+| `DATABASE_PATH` | `data/arifgpt.sqlite3` locally; `/app/data/arifgpt.sqlite3` in Docker |
+| `TEMPERATURE` | `0.2` |
+| `MAX_COMPLETION_TOKENS` | `2048` |
+| `MEMORY_MAX_TURNS` | `5` (including the new turn) |
+| `LLM_TIMEOUT_SECONDS` | `60` |
+| `MAX_CONCURRENT_GENERATIONS` | `2` per API process |
+| `ARIFGPT_API_URL` | `http://127.0.0.1:8000` locally |
+| `ARIFGPT_ACCESS_CODE` | Private hosted-demo passcode |
 
-## API endpoints
+Use [`.env.example`](.env.example) as the template. Never commit real API keys, access codes, workspace tokens or database files.
 
-Public: `GET /`, `GET /health`, `GET /docs`. All `/v1` endpoints require `X-API-Key`. Session and chat routes additionally require a 32–128 character private `X-Workspace-Token`; generate with `secrets.token_urlsafe(32)`.
+</details>
 
-| Method | Path | Purpose |
-|---|---|---|
-| GET | /v1/metadata | Model configuration |
-| GET / POST | /v1/sessions | List / create sessions |
-| PATCH / DELETE | /v1/sessions/{id} | Rename / delete |
-| GET / DELETE | /v1/sessions/{id}/messages | Latest 200 messages / clear |
-| POST | /v1/chat | JSON chat response |
-| POST | /v1/chat/stream | NDJSON text deltas and final result |
+## API Reference
 
-Sample body (use a session ID returned by POST /v1/sessions):
+Explore the fully documented API via [Live Swagger UI](https://arifgpt-generative-ai-chatbot.onrender.com/docs).
+
+| Method | Endpoint | Description |
+| :--- | :--- | :--- |
+| `GET` | `/` | Service information |
+| `GET` | `/health` | Database health and configuration indicators |
+| `GET` | `/v1/metadata` | Model configuration |
+| `GET` | `/v1/sessions` | List workspace sessions |
+| `POST` | `/v1/sessions` | Create a conversation |
+| `PATCH` | `/v1/sessions/{id}` | Rename conversation |
+| `DELETE` | `/v1/sessions/{id}` | Delete conversation |
+| `GET` | `/v1/sessions/{id}/messages` | Retrieve latest 200 messages |
+| `DELETE` | `/v1/sessions/{id}/messages` | Clear messages |
+| `POST` | `/v1/chat` | Generate JSON response |
+| `POST` | `/v1/chat/stream` | Stream NDJSON response |
+
+Protected endpoints require `X-API-Key`; session and chat routes also require `X-Workspace-Token`.
+
+**Example request body** (use a session ID obtained from the create-session endpoint):
+
 ```json
-{"session_id":"your-session-id","message":"Explain AI in Bangla","temperature":0.2,"max_tokens":2048}
+{
+  "session_id": "your-session-id",
+  "message": "Explain Generative AI in Bangla",
+  "temperature": 0.2,
+  "max_tokens": 2048
+}
 ```
 
-See [API contract](docs/API.md) for headers and streaming protocol.
+See [API contract](docs/API.md) for the streaming event structure and errors. Health indicates key configuration and database connectivity, not live provider authentication by itself.
+
+## Testing
+
+**18 / 18 automated tests passed in local testing.** The test suite uses a mock model provider and a temporary SQLite database to validate application behaviour independently of Groq availability.
+
+| Verified areas | Coverage |
+| :--- | :--- |
+| API | Health, authentication, input validation |
+| Conversation | Sessions, history, bounded context |
+| Database | Atomic persistence, clearing, restart persistence |
+| Security | Workspace isolation and credential handling |
+| Streaming | NDJSON events, errors, HTTP client integration |
+| Reliability | Concurrency limit and failure rollback |
+
+The developer also tested live English/Bengali responses and conversation recall locally and observed a successful cloud conversation. Mock tests do not measure real LLM quality. See the [initial build validation report](docs/TEST_REPORT.md) and [repository CI workflow](.github/workflows/ci.yml).
 
 ## Deployment
 
-1. Create a GitHub repository, e.g. `arifgpt-generative-ai-chatbot`. Push source, examples and docs; check secrets and DB are ignored.
-2. Use Render Docker Web Service or `render.yaml` Blueprint with `GROQ_API_KEY` and a generated `ARIFGPT_API_KEY`. Health path `/health`. Copy the backend HTTPS URL.
-3. In Streamlit Community Cloud choose repo, branch main and entrypoint `frontend/app.py`. Use Python 3.11 if available. Paste API URL, same service key and a strong private access code in Advanced settings → Secrets. Do not set the Groq key on Streamlit.
-4. Wait for health and Streamlit startup, then test chat and workspace recovery.
+| Platform | Configuration |
+| :--- | :--- |
+| Render | Docker backend; health path `/health`; backend credentials set as environment variables |
+| Streamlit Community Cloud | Entrypoint `frontend/app.py`; Python 3.11; API URL, matching service key and private access code set in Secrets |
+| GitHub | Main branch, source code, CI workflow, evaluation files and documentation |
 
-**Important:** Render free service files are ephemeral on restarts/redeploys, and cold starts can delay the first request. Local SQLite or a Docker named volume is persistent. Use a paid persistent disk mounted at `/app/data` (check permissions and costs), or migrate to PostgreSQL for real multi-user production. Never assume a free cloud demo preserves chat history. Review [deployment guide](docs/DEPLOYMENT.md).
+<details>
+<summary><b>Run with Docker locally</b></summary>
 
-## Docker (optional)
-After creating `.env`:
-```sh
+After configuring `.env`:
+
+```bash
 docker compose up --build
 ```
-Local ports are 8000 and 8501. The named `chat_data` volume survives normal container recreation. `docker compose down -v` deletes stored chat history.
 
-## Privacy and limitations
+The API listens on port 8000 and the frontend on port 8501. The named local Docker volume retains SQLite data across normal container recreation. Removing the volume deletes the local chat database.
 
-- A workspace token is a bearer credential, not verified user identity. Anyone with it and service access can retrieve that workspace. Chat contents are stored in plaintext SQLite and sent to Groq. Avoid confidential/personal data; back up or delete histories as appropriate.
-- This is a private portfolio prototype, not multi-tenant enterprise SaaS. Access code does not replace real login, per-user quotas, abuse monitoring, encryption, CSRF protections for a future browser-to-API design or secret rotation.
-- Use HTTPS on public deployment, keep API keys private, use strong access code and restrict app sharing. Rate limits and costs depend on Groq plan. No live web access or RAG in v1.0.
-- One API worker, bounded generation concurrency, no exact token budgeting. History list displays latest 200 messages. A dropped stream can leave the client uncertain whether a completed turn was stored; reload before retrying.
-- Model may hallucinate. Smoke-test pass rate is not general accuracy; production quality, provider availability and latency need live testing.
+</details>
+
+Full instructions: [Deployment Guide](docs/DEPLOYMENT.md).
+
+## Privacy, security and limitations
+
+- API credentials are stored outside the repository; the Groq key stays on the backend.
+- The workspace token is a private recovery credential, not verified user identity. Keep it secret.
+- Chat content is stored in plaintext SQLite and sent to the inference provider. Do not submit sensitive information.
+- A hosted demo requires a private access code and is not a production multi-tenant authentication system.
+- Render's free filesystem is ephemeral, so hosted chat history may be lost; the local database or a persistent volume behaves differently.
+- Model answers may be incorrect, unsupported, or incomplete. This version has no RAG, live web search, autonomous tools, or custom model training.
+- The memory window is turn-based rather than exact token-budget management.
+
+## Roadmap
+
+- [x] Colab LLM experimentation and evaluation
+- [x] Modular FastAPI backend and LangChain prompt templates
+- [x] Streaming Streamlit workspace and SQLite history
+- [x] Automated backend and HTTP integration tests
+- [x] Local live validation
+- [x] GitHub source publication
+- [x] Render API and Streamlit Cloud deployment
+- [ ] PostgreSQL and robust user authentication
+- [ ] Improved Markdown/math rendering, response regeneration and history search
+- [ ] RAG-based document chatbot and source-grounded answers
+- [ ] Wider multilingual evaluation and observability
 
 ## Developer
-- GitHub: https://github.com/arif-miah-ai
-- LinkedIn: https://www.linkedin.com/in/arif-miahai/
-- Kaggle: https://www.kaggle.com/miadul
 
-## References
-- https://console.groq.com/docs/text-chat
-- https://console.groq.com/docs/reasoning
-- https://docs.langchain.com/oss/python/integrations/chat/groq
-- https://render.com/docs/disks
-- https://docs.streamlit.io/deploy/streamlit-community-cloud
+<div align="center">
 
-License: MIT (see LICENSE).
+**Arif Miah · AI/ML & Generative AI Engineering**
+
+[![GitHub](https://img.shields.io/badge/GitHub-Arif%20Miah-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/arif-miah-ai)
+[![LinkedIn](https://img.shields.io/badge/LinkedIn-Arif%20Miah-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/arif-miahai/)
+[![Kaggle](https://img.shields.io/badge/Kaggle-miadul-20BEFF?style=for-the-badge&logo=kaggle&logoColor=white)](https://www.kaggle.com/miadul)
+
+If this project is useful, feel free to star the repository.
+
+</div>
+
+## References and License
+
+[Groq text generation](https://console.groq.com/docs/text-chat) · [LangChain](https://docs.langchain.com/) · [FastAPI](https://fastapi.tiangolo.com/) · [Streamlit Community Cloud](https://docs.streamlit.io/deploy/streamlit-community-cloud) · [Render persistent disks](https://render.com/docs/disks)
+
+Distributed under the [MIT License](LICENSE).
+
